@@ -1,23 +1,57 @@
 import React, { useState } from "react";
+import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, Youtube, Instagram, Send, Calendar, Clock, Globe, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from '@/contexts/AuthContext';
+import { UserMenu } from '@/components/navigation/UserMenu';
+import { useCreateRegistration, useRegistrations } from '@/hooks/useRegistrations';
+import { useForm } from 'react-hook-form';
+
+interface RegistrationFormData {
+  full_name: string;
+  email: string;
+  phone: string;
+  investment_experience: 'beginner' | 'intermediate' | 'advanced';
+}
 
 const Index = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const createRegistration = useCreateRegistration();
+  const { data: userRegistrations } = useRegistrations();
   const { toast } = useToast();
+  
+  const { register, handleSubmit, formState: { errors }, reset, setValue } = useForm<RegistrationFormData>();
 
-  const handleRegistration = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitted(true);
-    toast({
-      title: "Registration Successful! 🎉",
-      description: "நீங்கள் வெற்றிகரமாக பதிவு செய்யப்பட்டுள்ளீர்கள். விரைவில் தொடர்பு கொள்வோம்!",
+  const isAlreadyRegistered = userRegistrations && userRegistrations.length > 0;
+
+  const handleRegistration = (data: RegistrationFormData) => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    
+    createRegistration.mutate(data, {
+      onSuccess: () => {
+        reset();
+      }
     });
+  };
+
+  const handleRegisterClick = () => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    
+    // Scroll to registration form
+    const element = document.getElementById('registration-form');
+    element?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -32,8 +66,32 @@ const Index = () => {
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-4">
-              <Button className="btn-primary">Register Now</Button>
-              <Button className="btn-secondary">Contact Us</Button>
+              {loading ? (
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+              ) : user ? (
+                <>
+                  <Button 
+                    className="btn-primary"
+                    onClick={handleRegisterClick}
+                    disabled={isAlreadyRegistered}
+                  >
+                    {isAlreadyRegistered ? 'Already Registered' : 'Register Now'}
+                  </Button>
+                  <UserMenu />
+                </>
+              ) : (
+                <>
+                  <Button 
+                    className="btn-primary"
+                    onClick={() => navigate('/auth')}
+                  >
+                    Register Now
+                  </Button>
+                  <Link to="/auth">
+                    <Button className="btn-secondary">Sign In</Button>
+                  </Link>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -49,8 +107,34 @@ const Index = () => {
           {isMenuOpen && (
             <div className="md:hidden py-4 border-t border-border">
               <div className="space-y-3">
-                <Button className="btn-primary w-full">Register Now</Button>
-                <Button className="btn-secondary w-full">Contact Us</Button>
+                {loading ? (
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
+                ) : user ? (
+                  <>
+                    <Button 
+                      className="btn-primary w-full"
+                      onClick={handleRegisterClick}
+                      disabled={isAlreadyRegistered}
+                    >
+                      {isAlreadyRegistered ? 'Already Registered' : 'Register Now'}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button 
+                      className="btn-primary w-full"
+                      onClick={() => navigate('/auth')}
+                    >
+                      Register Now
+                    </Button>
+                    <Button 
+                      className="btn-secondary w-full"
+                      onClick={() => navigate('/auth')}
+                    >
+                      Sign In
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -121,8 +205,12 @@ const Index = () => {
                 </div>
               </div>
 
-              <Button className="btn-cta w-full lg:w-auto">
-                Join Free Masterclass
+              <Button 
+                className="btn-cta w-full lg:w-auto"
+                onClick={handleRegisterClick}
+                disabled={isAlreadyRegistered}
+              >
+                {isAlreadyRegistered ? 'Already Registered' : 'Join Free Masterclass'}
               </Button>
             </div>
           </div>
@@ -247,32 +335,58 @@ const Index = () => {
       </section>
 
       {/* Registration Form Section */}
-      <section className="section-padding form-gradient">
+      <section id="registration-form" className="section-padding form-gradient">
         <div className="container-custom">
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-                Reserve Your Free Seat
+                {isAlreadyRegistered ? 'Registration Confirmed!' : 'Reserve Your Free Seat'}
               </h2>
               <p className="text-xl text-white/90">
-                Limited seats available - Register now to secure your spot!
+                {isAlreadyRegistered ? 'You are all set for the masterclass!' : 'Limited seats available - Register now to secure your spot!'}
               </p>
             </div>
 
             <div className="bg-white rounded-2xl p-8 shadow-xl">
-              {!isSubmitted ? (
-                <form onSubmit={handleRegistration} className="space-y-6">
+              {!user ? (
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground mb-6">Please sign in to register for the masterclass</p>
+                  <Button 
+                    onClick={() => navigate('/auth')}
+                    className="btn-primary px-8 py-3 text-lg font-semibold rounded-lg"
+                  >
+                    Sign In to Register
+                  </Button>
+                </div>
+              ) : isAlreadyRegistered ? (
+                <div className="text-center py-8">
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+                    <div className="text-6xl mb-4">🎉</div>
+                    <h3 className="text-2xl font-bold text-green-800 mb-4">You're All Set!</h3>
+                    <p className="text-green-700 mb-2">
+                      You have successfully registered for the Tamil Business & Investment Masterclass on September 15, 2025.
+                    </p>
+                    <p className="text-green-700">
+                      Check your email for the joining link and event details.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit(handleRegistration)} className="space-y-6">
                   <div>
-                    <Label htmlFor="name" className="text-sm font-medium text-foreground">
+                    <Label htmlFor="full_name" className="text-sm font-medium text-foreground">
                       Name / உங்கள் பெயர்
                     </Label>
                     <Input
-                      id="name"
+                      id="full_name"
                       type="text"
                       placeholder="உங்கள் பெயர் (Your Name)"
                       className="form-input mt-2"
-                      required
+                      {...register('full_name', { required: 'Name is required' })}
                     />
+                    {errors.full_name && (
+                      <p className="text-sm text-red-600 mt-1">{errors.full_name.message}</p>
+                    )}
                   </div>
 
                   <div>
@@ -284,8 +398,12 @@ const Index = () => {
                       type="email"
                       placeholder="your.email@example.com"
                       className="form-input mt-2"
-                      required
+                      defaultValue={user?.email || ''}
+                      {...register('email', { required: 'Email is required' })}
                     />
+                    {errors.email && (
+                      <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+                    )}
                   </div>
 
                   <div>
@@ -297,15 +415,18 @@ const Index = () => {
                       type="tel"
                       placeholder="+91 98765 43210"
                       className="form-input mt-2"
-                      required
+                      {...register('phone', { required: 'Phone number is required' })}
                     />
+                    {errors.phone && (
+                      <p className="text-sm text-red-600 mt-1">{errors.phone.message}</p>
+                    )}
                   </div>
 
                   <div>
-                    <Label htmlFor="experience" className="text-sm font-medium text-foreground">
+                    <Label htmlFor="investment_experience" className="text-sm font-medium text-foreground">
                       Investment Experience
                     </Label>
-                    <Select required>
+                    <Select onValueChange={(value) => setValue('investment_experience', value as 'beginner' | 'intermediate' | 'advanced')}>
                       <SelectTrigger className="form-input mt-2">
                         <SelectValue placeholder="Choose your experience level" />
                       </SelectTrigger>
@@ -315,30 +436,23 @@ const Index = () => {
                         <SelectItem value="advanced">Advanced / மேம்பட்ட</SelectItem>
                       </SelectContent>
                     </Select>
+                    {errors.investment_experience && (
+                      <p className="text-sm text-red-600 mt-1">{errors.investment_experience.message}</p>
+                    )}
                   </div>
 
-                  <Button type="submit" className="btn-cta w-full">
-                    Register for Free
+                  <Button 
+                    type="submit" 
+                    className="btn-cta w-full"
+                    disabled={createRegistration.isPending}
+                  >
+                    {createRegistration.isPending ? 'Registering...' : 'Register for Free'}
                   </Button>
 
                   <p className="text-xs text-muted-foreground text-center">
                     By registering, you agree to receive updates about the masterclass via email and WhatsApp.
                   </p>
                 </form>
-              ) : (
-                <div className="text-center py-12">
-                  <div className="text-6xl mb-6">🎉</div>
-                  <h3 className="text-2xl font-bold text-foreground mb-4">
-                    Registration Successful!
-                  </h3>
-                  <p className="text-muted-foreground mb-6">
-                    வணக்கம்! நீங்கள் வெற்றிகரமாக பதிவு செய்யப்பட்டுள்ளீர்கள். 
-                    விரைவில் எங்கள் அணி உங்களை தொடர்பு கொள்ளும்.
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Please check your email for joining instructions and WhatsApp for updates.
-                  </p>
-                </div>
               )}
             </div>
           </div>
