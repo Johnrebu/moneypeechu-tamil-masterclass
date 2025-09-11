@@ -10,134 +10,108 @@ import { useAuth } from '@/contexts/AuthContext';
 import { UserMenu } from '@/components/navigation/UserMenu';
 import { useCreateRegistration, useRegistrations } from '@/hooks/useRegistrations';
 import { useForm } from 'react-hook-form';
-
 interface RegistrationFormData {
   full_name: string;
   email: string;
   phone: string;
   investment_experience: 'beginner' | 'intermediate' | 'advanced';
 }
-
 const Index = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, loading } = useAuth();
+  const {
+    user,
+    loading
+  } = useAuth();
   const navigate = useNavigate();
   const createRegistration = useCreateRegistration();
-  const { data: userRegistrations } = useRegistrations();
-  const { toast } = useToast();
-  
-  const { register, handleSubmit, formState: { errors }, reset, setValue } = useForm<RegistrationFormData>();
-
+  const {
+    data: userRegistrations
+  } = useRegistrations();
+  const {
+    toast
+  } = useToast();
+  const {
+    register,
+    handleSubmit,
+    formState: {
+      errors
+    },
+    reset,
+    setValue
+  } = useForm<RegistrationFormData>();
   const isAlreadyRegistered = userRegistrations && userRegistrations.length > 0;
-
   const handleRegistration = (data: RegistrationFormData) => {
     if (!user) {
       navigate('/auth');
       return;
     }
-    
     createRegistration.mutate(data, {
       onSuccess: () => {
         reset();
       }
     });
   };
-
   const handleRegisterClick = () => {
     if (!user) {
       navigate('/auth');
       return;
     }
-    
+
     // Scroll to registration form
     const element = document.getElementById('registration-form');
-    element?.scrollIntoView({ behavior: 'smooth' });
+    element?.scrollIntoView({
+      behavior: 'smooth'
+    });
   };
-
-  return (
-    <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
       {/* Navigation Header */}
       <nav className="nav-fixed">
         <div className="container-custom">
           <div className="flex items-center justify-between py-4">
             <div className="flex items-center space-x-2">
-              <div className="text-2xl font-bold text-primary">MoneyPeechu</div>
+              <div className="text-2xl font-bold text-primary">MoneyPechu</div>
             </div>
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-4">
-              {loading ? (
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
-              ) : user ? (
-                <>
-                  <Button 
-                    className="btn-primary"
-                    onClick={handleRegisterClick}
-                    disabled={isAlreadyRegistered}
-                  >
+              {loading ? <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div> : user ? <>
+                  <Button className="btn-primary" onClick={handleRegisterClick} disabled={isAlreadyRegistered}>
                     {isAlreadyRegistered ? 'Already Registered' : 'Register Now'}
                   </Button>
                   <UserMenu />
-                </>
-              ) : (
-                <>
-                  <Button 
-                    className="btn-primary"
-                    onClick={() => navigate('/auth')}
-                  >
+                </> : <>
+                  <Button className="btn-primary" onClick={() => navigate('/auth')}>
                     Register Now
                   </Button>
                   <Link to="/auth">
                     <Button className="btn-secondary">Sign In</Button>
                   </Link>
-                </>
-              )}
+                </>}
             </div>
 
             {/* Mobile Menu Button */}
-            <button 
-              className="md:hidden"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            >
+            <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
               {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
 
           {/* Mobile Navigation */}
-          {isMenuOpen && (
-            <div className="md:hidden py-4 border-t border-border">
+          {isMenuOpen && <div className="md:hidden py-4 border-t border-border">
               <div className="space-y-3">
-                {loading ? (
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
-                ) : user ? (
-                  <>
-                    <Button 
-                      className="btn-primary w-full"
-                      onClick={handleRegisterClick}
-                      disabled={isAlreadyRegistered}
-                    >
+                {loading ? <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div> : user ? <>
+                    <Button className="btn-primary w-full" onClick={handleRegisterClick} disabled={isAlreadyRegistered}>
                       {isAlreadyRegistered ? 'Already Registered' : 'Register Now'}
                     </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button 
-                      className="btn-primary w-full"
-                      onClick={() => navigate('/auth')}
-                    >
+                  </> : <>
+                    <Button className="btn-primary w-full" onClick={() => navigate('/auth')}>
                       Register Now
                     </Button>
-                    <Button 
-                      className="btn-secondary w-full"
-                      onClick={() => navigate('/auth')}
-                    >
+                    <Button className="btn-secondary w-full" onClick={() => navigate('/auth')}>
                       Sign In
                     </Button>
-                  </>
-                )}
+                  </>}
               </div>
-            </div>
-          )}
+            </div>}
         </div>
       </nav>
 
@@ -148,13 +122,7 @@ const Index = () => {
             {/* Video Container */}
             <div className="animate-fade-in">
               <div className="video-container">
-                <iframe
-                  src="https://www.youtube.com/embed/dQw4w9WgXcQ"
-                  title="MoneyPeechu Tamil Business Masterclass Preview"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full"
-                ></iframe>
+                <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="MoneyPeechu Tamil Business Masterclass Preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="w-full h-full"></iframe>
               </div>
             </div>
 
@@ -205,11 +173,7 @@ const Index = () => {
                 </div>
               </div>
 
-              <Button 
-                className="btn-cta w-full lg:w-auto"
-                onClick={handleRegisterClick}
-                disabled={isAlreadyRegistered}
-              >
+              <Button className="btn-cta w-full lg:w-auto" onClick={handleRegisterClick} disabled={isAlreadyRegistered}>
                 {isAlreadyRegistered ? 'Already Registered' : 'Join Free Masterclass'}
               </Button>
             </div>
@@ -224,11 +188,7 @@ const Index = () => {
             <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-6">
               About this Masterclass
             </h2>
-            <p className="text-lg text-muted-foreground mb-6">
-              Join thousands of Tamil investors who have transformed their financial journey with MoneyPeechu. 
-              This exclusive masterclass will teach you proven strategies to build wealth through smart investing 
-              and business opportunities - all explained in Tamil for better understanding.
-            </p>
+            <p className="text-lg text-muted-foreground mb-6">Join thousands of Tamil investors who have transformed their financial journey with MoneyPechu. This exclusive masterclass will teach you proven strategies to build wealth through smart investing and business opportunities - all explained in Tamil for better understanding.</p>
             <p className="text-lg text-muted-foreground">
               இந்த சிறப்பு பட்டறையில், நீங்கள் பங்குச் சந்தை முதலீடு, செல்வ உருவாக்கம், மற்றும் 
               தமிழகத்தின் சிறந்த வணிக வாய்ப்புகள் பற்றி அறிந்து கொள்வீர்கள்.
@@ -310,9 +270,7 @@ const Index = () => {
                   <h3 className="text-2xl lg:text-3xl font-bold text-foreground mb-2">
                     Anand Srinivasan
                   </h3>
-                  <p className="text-lg text-primary font-semibold mb-4">
-                    Financial Expert & MoneyPeechu Founder
-                  </p>
+                  <p className="text-lg text-primary font-semibold mb-4">Financial Expert & MoneyPechu Founder</p>
                   <p className="text-muted-foreground mb-6">
                     With 15+ years in financial markets, Anand has helped thousands of Tamil investors 
                     achieve their financial goals. His YouTube channel has 364K+ subscribers who trust 
@@ -348,18 +306,12 @@ const Index = () => {
             </div>
 
             <div className="bg-white rounded-2xl p-8 shadow-xl">
-              {!user ? (
-                <div className="text-center py-8">
+              {!user ? <div className="text-center py-8">
                   <p className="text-muted-foreground mb-6">Please sign in to register for the masterclass</p>
-                  <Button 
-                    onClick={() => navigate('/auth')}
-                    className="btn-primary px-8 py-3 text-lg font-semibold rounded-lg"
-                  >
+                  <Button onClick={() => navigate('/auth')} className="btn-primary px-8 py-3 text-lg font-semibold rounded-lg">
                     Sign In to Register
                   </Button>
-                </div>
-              ) : isAlreadyRegistered ? (
-                <div className="text-center py-8">
+                </div> : isAlreadyRegistered ? <div className="text-center py-8">
                   <div className="bg-green-50 border border-green-200 rounded-lg p-6">
                     <div className="text-6xl mb-4">🎉</div>
                     <h3 className="text-2xl font-bold text-green-800 mb-4">You're All Set!</h3>
@@ -370,63 +322,42 @@ const Index = () => {
                       Check your email for the joining link and event details.
                     </p>
                   </div>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit(handleRegistration)} className="space-y-6">
+                </div> : <form onSubmit={handleSubmit(handleRegistration)} className="space-y-6">
                   <div>
                     <Label htmlFor="full_name" className="text-sm font-medium text-foreground">
                       Name / உங்கள் பெயர்
                     </Label>
-                    <Input
-                      id="full_name"
-                      type="text"
-                      placeholder="உங்கள் பெயர் (Your Name)"
-                      className="form-input mt-2"
-                      {...register('full_name', { required: 'Name is required' })}
-                    />
-                    {errors.full_name && (
-                      <p className="text-sm text-red-600 mt-1">{errors.full_name.message}</p>
-                    )}
+                    <Input id="full_name" type="text" placeholder="உங்கள் பெயர் (Your Name)" className="form-input mt-2" {...register('full_name', {
+                  required: 'Name is required'
+                })} />
+                    {errors.full_name && <p className="text-sm text-red-600 mt-1">{errors.full_name.message}</p>}
                   </div>
 
                   <div>
                     <Label htmlFor="email" className="text-sm font-medium text-foreground">
                       Email Address
                     </Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your.email@example.com"
-                      className="form-input mt-2"
-                      defaultValue={user?.email || ''}
-                      {...register('email', { required: 'Email is required' })}
-                    />
-                    {errors.email && (
-                      <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
-                    )}
+                    <Input id="email" type="email" placeholder="your.email@example.com" className="form-input mt-2" defaultValue={user?.email || ''} {...register('email', {
+                  required: 'Email is required'
+                })} />
+                    {errors.email && <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>}
                   </div>
 
                   <div>
                     <Label htmlFor="phone" className="text-sm font-medium text-foreground">
                       Phone Number
                     </Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="+91 98765 43210"
-                      className="form-input mt-2"
-                      {...register('phone', { required: 'Phone number is required' })}
-                    />
-                    {errors.phone && (
-                      <p className="text-sm text-red-600 mt-1">{errors.phone.message}</p>
-                    )}
+                    <Input id="phone" type="tel" placeholder="+91 98765 43210" className="form-input mt-2" {...register('phone', {
+                  required: 'Phone number is required'
+                })} />
+                    {errors.phone && <p className="text-sm text-red-600 mt-1">{errors.phone.message}</p>}
                   </div>
 
                   <div>
                     <Label htmlFor="investment_experience" className="text-sm font-medium text-foreground">
                       Investment Experience
                     </Label>
-                    <Select onValueChange={(value) => setValue('investment_experience', value as 'beginner' | 'intermediate' | 'advanced')}>
+                    <Select onValueChange={value => setValue('investment_experience', value as 'beginner' | 'intermediate' | 'advanced')}>
                       <SelectTrigger className="form-input mt-2">
                         <SelectValue placeholder="Choose your experience level" />
                       </SelectTrigger>
@@ -436,24 +367,17 @@ const Index = () => {
                         <SelectItem value="advanced">Advanced / மேம்பட்ட</SelectItem>
                       </SelectContent>
                     </Select>
-                    {errors.investment_experience && (
-                      <p className="text-sm text-red-600 mt-1">{errors.investment_experience.message}</p>
-                    )}
+                    {errors.investment_experience && <p className="text-sm text-red-600 mt-1">{errors.investment_experience.message}</p>}
                   </div>
 
-                  <Button 
-                    type="submit" 
-                    className="btn-cta w-full"
-                    disabled={createRegistration.isPending}
-                  >
+                  <Button type="submit" className="btn-cta w-full" disabled={createRegistration.isPending}>
                     {createRegistration.isPending ? 'Registering...' : 'Register for Free'}
                   </Button>
 
                   <p className="text-xs text-muted-foreground text-center">
                     By registering, you agree to receive updates about the masterclass via email and WhatsApp.
                   </p>
-                </form>
-              )}
+                </form>}
             </div>
           </div>
         </div>
@@ -485,8 +409,6 @@ const Index = () => {
           </div>
         </div>
       </footer>
-    </div>
-  );
+    </div>;
 };
-
 export default Index;
