@@ -99,7 +99,7 @@ export default function Admin() {
                 <ArrowLeft size={16} className="mr-2" />
                 Back to Home
               </Button>
-              <span className="text-2xl font-bold text-primary">MoneyPeechu Admin</span>
+              <span className="text-2xl font-bold text-primary">MoneyPechu Admin</span>
             </div>
           </div>
         </div>

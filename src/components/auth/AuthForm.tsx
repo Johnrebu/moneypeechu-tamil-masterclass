@@ -167,7 +167,7 @@ export function AuthForm() {
             <CardHeader>
               <CardTitle>Create Account</CardTitle>
               <CardDescription>
-                Join MoneyPeechu to register for exclusive masterclasses
+                Join MoneyPechu to register for exclusive masterclasses
               </CardDescription>
             </CardHeader>
             <CardContent>
